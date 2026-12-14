@@ -54,6 +54,16 @@
 .intro span { white-space: nowrap; }
 .cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
 .meta { margin-top: 20px; color: var(--fg-4); font-size: 13px; }
+/* 每一项整段换行，不会把「首次发布」拆成两行；项与项之间的间隔用 · 表示 */
+.meta span { white-space: nowrap; }
+.meta span + span::before { content: '·'; margin: 0 0.5em; color: var(--fg-4); opacity: 0.7; }
+
+/* 窄屏：开场的两个按钮并排放下——等分两列、收紧内边距和字号，不让「安装说明」掉到第二行 */
+@media (max-width: 560px) {
+  .hero-panes .cta { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; }
+  .hero-panes .cta .btn { height: 46px; padding: 0 12px; font-size: 15px; gap: 7px; }
+  .hero-panes .cta .btn svg { width: 16px; height: 16px; }
+}
 .meta a, .fine a { color: var(--fg-2); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgb(255 255 255 / 0.22); }
 .meta a:hover, .fine a:hover { color: var(--fg); }
 
