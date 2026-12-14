@@ -15,6 +15,16 @@ const assets = [...src.matchAll(/fileName:\s*'([^']+)',\s*sizeBytes:\s*(\d+),\s*
 
 const fail = [];
 const ok = [];
+// 解析出零个文件时必须直接失败：否则正则一旦和 release.ts 的写法对不上，检查会「成功」地什么也没查。
+// 正式版给用户安装的是四个文件：macOS DMG、Windows 安装程序、Windows 便携 ZIP、Android APK。
+const INSTALL = [/mac-arm64.*\.dmg$/, /win-x64-setup\.exe$/, /win-x64-portable\.zip$/, /android.*\.apk$/];
+if (!assets.length) {
+  console.error('release.ts 里没有解析到任何安装文件（fileName / sizeBytes / sha256 三件要写在同一处）。');
+  process.exit(1);
+}
+for (const re of INSTALL) {
+  if (!assets.some((a) => re.test(a.name))) fail.push(`release.ts 缺少安装文件：${re}`);
+}
 if (!repo || !tag) fail.push('release.ts 缺少 repo 或 tag');
 if (tag !== `v${version}`) fail.push(`tag (${tag}) 与 version (${version}) 不对应`);
 
@@ -54,6 +64,28 @@ for (const a of assets) {
   else ok.push(`可达 ${url}`);
 }
 
+// 每个平台在页面上都要有能点的下载入口：release.ts 里写了文件，下载页就应该用得到它。
+const page = await readFile(new URL('../src/pages/download.astro', import.meta.url), 'utf8');
+// 按 platform 逐个切出配置块，避免跨平台的惰性匹配串到别的平台
+const chunkOf = (id) => {
+  const at = src.indexOf(`platform: '${id}'`);
+  if (at < 0) return '';
+  const next = src.slice(at + 10).search(/platform: '/);
+  return src.slice(at, next < 0 ? undefined : at + 10 + next);
+};
+const chunk = {};
+for (const id of ['macos', 'windows', 'android', 'ios']) {
+  chunk[id] = chunkOf(id);
+  if (!chunk[id]) fail.push(`release.ts 缺少平台 ${id}`);
+}
+if (!/assets: \[\s*\{/.test(chunk.android)) fail.push('Android 已发布，但 release.ts 里没有 APK');
+if (/ad-hoc|未经 Apple 公证/.test(chunk.macos)) fail.push('macOS 已公证，但 release.ts 仍写着 ad-hoc 或未公证');
+if (!/未做 Authenticode/.test(chunk.windows)) fail.push('Windows 仍无 Authenticode 签名，release.ts 应写明');
+for (const id of ['macos', 'windows', 'android', 'ios']) {
+  if (!new RegExp(`id="${id}"`).test(page)) fail.push(`下载页缺少 ${id} 一节`);
+}
+
+ok.unshift(`解析到 ${assets.length} 个安装文件`);
 ok.forEach((l) => console.log('  ok  ' + l));
 if (fail.length) {
   fail.forEach((l) => console.error('  ✗   ' + l));

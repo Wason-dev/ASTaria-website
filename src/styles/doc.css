@@ -23,7 +23,8 @@
 .sheet { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
 .sheet > section, .sheet > details { min-width: 0; }
 .sheet > section, .sheet > details {
-  position: relative; scroll-margin-top: 120px;
+  /* 跳到锚点时，顶部固定的目录（约 64px 起、61px 高）不能压住刚跳到的标题 */
+  position: relative; scroll-margin-top: 136px;
   padding: clamp(26px, 3.6vw, 52px);
   border-radius: clamp(22px, 2.4vw, 32px);
   background: linear-gradient(180deg, rgb(255 255 255 / 0.08), rgb(255 255 255 / 0.03) 42%, rgb(255 255 255 / 0.04)), rgb(14 13 12 / 0.34);
@@ -130,4 +131,9 @@ details.qa.anim.shown > div > :nth-child(4) { transition-delay: 0.15s; } details
   .kv { grid-template-columns: minmax(0, 1fr); }
   .kv dt { padding-bottom: 0; border-top: 1px solid var(--line-2); }
   .kv dd { padding-top: 4px; border-top: 0; }
+}
+
+/* 窄屏：下载页的跟随目录会压住「你的设备下载哪个」这一节；页面顶部已经有四个平台的入口，这里不显示 */
+@media (max-width: 899px) {
+  html[data-page='download'] .spy { display: none; }
 }

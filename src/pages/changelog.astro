@@ -9,17 +9,12 @@ const rel = (tag: string) => `https://github.com/${release.repo}/releases/tag/${
 <Doc
   page="changelog"
   title="更新记录"
-  lead="每一版都分开写新增、修复、已知限制和尚未验收的部分。没有验收的，不会写成已经完成。"
+  lead="每一版都分开写新增、修复、已知限制和尚未验收的部分。没有验收的，不会写成已经完成。完整的变化见每个版本对应的发布说明。"
   description="ASTaria 各版本的新增功能、修复、性能、兼容性、已知限制与未验收内容。"
 >
-  <section class="next" aria-label="下一个正式版本">
-    <p class="eyebrow">下一个正式版本</p>
-    <p class="next-v">{release.nextRelease.version}<span class="status" data-s="planned">尚未发布</span></p>
-  </section>
-
   {[latest].map((e) => (
     <section id={e.tag} class="ver" aria-labelledby={`h-${e.tag}`}>
-      <p class="eyebrow">最新 · 预发布</p>
+      <p class="eyebrow">最新 · {latest.version.startsWith('0.') ? '预发布' : '正式发布'}</p>
       <h2 id={`h-${e.tag}`}>{e.name} <span class="mono v">{e.version}</span></h2>
       <p class="small">{e.date} · <a href={rel(e.tag)} target="_blank" rel="noopener noreferrer">GitHub Release ↗<span class="sr-only">（新窗口打开）</span></a></p>
       {GROUPS.map(([k, label]) => e[k]?.length ? (<><h3>{label}</h3><ul>{e[k]!.map((x) => <li>{x}</li>)}</ul></>) : null)}

@@ -29,26 +29,26 @@ export function mountXixiDemo() {
     m.append(el('span', 'who', who === 'me' ? '你' : '析熙'), el('p', '', text));
     return m;
   };
-  const extra = (s: Scene) => {
-    if (s.receipt) {
-      const r = el('div', 'rcpt pop');
-      const t = el('p', 'rcpt-t', s.receipt.title);
-      t.append(el('span', 'rcpt-u', s.receipt.undo));
-      r.append(t, ...s.receipt.lines.map((l) => el('p', 'rcpt-l', l)));
-      return r;
-    }
+  // 一段演示可以同时有「拆成步骤」和回执：先步骤、后回执，和真实对话里一样
+  const extras = (s: Scene) => {
+    const out: HTMLElement[] = [];
     if (s.steps) {
       const r = el('div', 'rcpt steps pop');
       r.append(el('p', 'rcpt-t', `拆成 ${s.steps.length} 个步骤`));
       s.steps.forEach((t) => r.append(el('p', 'step', t)));
-      return r;
+      out.push(r);
     }
-    return null;
+    if (s.receipt) {
+      const r = el('div', 'rcpt pop');
+      const t = el('p', 'rcpt-t', s.receipt.title);
+      if (s.receipt.undo) t.append(el('span', 'rcpt-u', s.receipt.undo));
+      r.append(t, ...s.receipt.lines.map((l) => el('p', 'rcpt-l', l)));
+      out.push(r);
+    }
+    return out;
   };
   const full = (s: Scene) => {
-    log.replaceChildren(msg('me', s.user), msg('ai', s.reply));
-    const x = extra(s);
-    if (x) log.append(x);
+    log.replaceChildren(msg('me', s.user), msg('ai', s.reply), ...extras(s));
     field.textContent = placeholder;
     field.classList.remove('typing');
   };
@@ -90,8 +90,7 @@ export function mountXixiDemo() {
     log.append(dots);
     if (!(await wait(1300, id))) return;
     dots.replaceWith(msg('ai', s.reply));
-    const x = extra(s);
-    if (x) {
+    for (const x of extras(s)) {
       if (!(await wait(600, id))) return;
       log.append(x);
     }
@@ -118,9 +117,7 @@ export function mountXixiDemo() {
     win.append(probe);
     let tallest = 0;
     for (const sc of scenes) {
-      probe.replaceChildren(msg('me', sc.user), msg('ai', sc.reply));
-      const x = extra(sc);
-      if (x) probe.append(x);
+      probe.replaceChildren(msg('me', sc.user), msg('ai', sc.reply), ...extras(sc));
       probe.querySelectorAll('.pop').forEach((e) => e.classList.remove('pop'));
       tallest = Math.max(tallest, probe.offsetHeight);
     }

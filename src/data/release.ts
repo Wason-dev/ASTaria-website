@@ -1,5 +1,6 @@
 // 官网唯一的公开发布信息来源。发新版时只改这个文件，然后运行 `npm run verify:release`。
 // 所有字段必须与 GitHub Release 的公开资产一致；verify-release.mjs 会逐项比对。
+// 1.0.0：2026-12-13 发布。macOS 已完成 Developer ID 签名与 Apple 公证；Windows 未做 Authenticode 签名、未完成实机验证；Android 首次发布，APK 用发行密钥签名；iOS 仍在处理 TestFlight。
 
 export type PlatformId = 'macos' | 'windows' | 'android' | 'ios';
 export type Status = 'available' | 'testing' | 'planned' | 'unavailable';
@@ -32,15 +33,14 @@ export interface ReleaseManifest {
   prerelease: boolean;
   repo: string;
   platforms: Platform[];
-  nextRelease: { version: string; status: 'unreleased' };
 }
 
 export const release: ReleaseManifest = {
-  version: '0.1.0-beta.12.1',
-  displayName: 'Beta12.1',
-  tag: 'v0.1.0-beta.12.1',
-  publishedAt: '2026-10-11T06:16:10Z',
-  prerelease: true,
+  version: '1.0.0',
+  displayName: '1.0.0',
+  tag: 'v1.0.0',
+  publishedAt: '2026-12-13T15:09:29Z',
+  prerelease: false,
   repo: 'Wason-dev/ASTaria',
   platforms: [
     {
@@ -49,19 +49,20 @@ export const release: ReleaseManifest = {
       architecture: 'Apple Silicon（arm64）',
       requirement: 'macOS 13 或更新版本，M 系列芯片。不支持 Intel Mac。',
       status: 'available',
-      statusLabel: '可下载 · 预发布',
-      signingStatus: 'ad-hoc 签名，未经 Apple 公证',
+      statusLabel: '可下载 · 正式版',
+      signingStatus: 'Developer ID 签名，已通过 Apple 公证',
       assets: [
         {
           label: 'DMG 磁盘映像',
-          fileName: 'ASTaria-0.1.0-beta.12.1-mac-arm64-adhoc.dmg',
-          sizeBytes: 151587398,
-          sha256: '9a6ddaeb36db9002d73030ecd32631c06c174a20651800599aa3805beffe4c85',
+          fileName: 'ASTaria-1.0.0-mac-arm64-signed.dmg',
+          sizeBytes: 261027449,
+          sha256: '573a4c4351b51a0daf431d1e55392a4f68e146cf58246b0f3093ecd405f0fb21',
         },
       ],
       notes: [
-        '首次打开可能出现「无法验证开发者」，需要在「系统设置 → 隐私与安全性」中手动允许。',
-        '正式版的目标是 Apple Developer ID Application 签名，并完成 Hardened Runtime、公证与 staple。这些工作尚未完成。',
+        '本版已完成 Developer ID 签名与 Apple 公证。首次打开时，macOS 仍可能询问是否打开从互联网下载的应用，按提示确认即可；不需要解除隔离，也不要关闭 Gatekeeper。',
+        '如果提示签名无效、文件已损坏或含有恶意软件，请停止安装，从官方 Release 重新下载并核对 SHA-256。',
+        'Beta12.1 的 Mac 用户请从正式发布页手动下载升级。',
       ],
       installAnchor: 'macos',
     },
@@ -69,26 +70,26 @@ export const release: ReleaseManifest = {
       platform: 'windows',
       name: 'Windows',
       architecture: 'x64',
-      requirement: 'Windows x64。Windows 10 有历史测试记录，本版成品未重新实机验收；Windows 11 未验收。',
+      requirement: 'Windows x64。Windows 10 有历史测试记录。',
       status: 'testing',
-      statusLabel: '试验版',
+      statusLabel: '可下载 · 未完成实机验证',
       signingStatus: '未做 Authenticode 代码签名',
       assets: [
         {
           label: '安装程序',
-          fileName: 'ASTaria-0.1.0-beta.12.1-win-x64-setup.exe',
-          sizeBytes: 115947524,
-          sha256: '82fd35fb99fbe6e9cd35e2eca558d111f0a70d5d3b74123c9846626bef665ba4',
+          fileName: 'ASTaria-1.0.0-win-x64-setup.exe',
+          sizeBytes: 231659116,
+          sha256: '0c10b29057755f17cbcdcab2160ad890fefaab692b037481e9fcd2ffadc1424e',
         },
         {
           label: '便携包',
-          fileName: 'ASTaria-0.1.0-beta.12.1-win-x64-portable.zip',
-          sizeBytes: 159866053,
-          sha256: '4063adc830c461be57dc8f0122b3892f59afdf978262fb275631595868030b94',
+          fileName: 'ASTaria-1.0.0-win-x64-portable.zip',
+          sizeBytes: 276316508,
+          sha256: '2f9fadcbc4495744e202c6311f56dd51001421fecbfa447207a07d903bdc62be',
         },
       ],
       notes: [
-        '本版成品的实机安装与交互、Windows 11、真实自动升级与失败回退均未验收。切页与展开聊天仍有卡顿反馈。',
+        '本版 Windows 包的实机安装与交互、Windows 11、真实自动升级与失败回退都尚未验证。',
         '可能出现 SmartScreen 提示，原因是安装包没有代码签名。请只从 GitHub Release 获取，并核对 SHA-256。',
       ],
       installAnchor: 'windows',
@@ -96,28 +97,40 @@ export const release: ReleaseManifest = {
     {
       platform: 'android',
       name: 'Android',
-      status: 'unavailable',
-      statusLabel: '暂不可用',
-      signingStatus: '—',
-      assets: [],
-      notes: ['当前没有 Android 安装包。'],
-      installAnchor: 'mobile',
+      architecture: 'arm64',
+      requirement: 'Android 7.0 或更新版本。首次正式发布 Android 版。',
+      status: 'available',
+      statusLabel: '可下载 · 首次发布',
+      signingStatus: '发行密钥签名（APK）',
+      assets: [
+        {
+          label: 'APK 安装包',
+          fileName: 'ASTaria-1.0.0-android-release.apk',
+          sizeBytes: 152215180,
+          sha256: '2e0a414103860f600a5e0a55903fd0851161564cf2b0b0ea1cd272ad1a2d514d',
+        },
+      ],
+      notes: [
+        '这是 ASTaria 第一次正式发布 Android 版。文件来自 GitHub Release，使用发行密钥签名。',
+        '下载后在文件管理器或浏览器里打开 APK，按系统提示允许来自这一来源的安装；不通过 Google Play 分发。',
+        '手机云模型目前只支持 DeepSeek API；本机事项、日程、对话和设置保存在当前设备，可用 JSON 备份导出与恢复。',
+      ],
+      installAnchor: 'android',
     },
     {
       platform: 'ios',
       name: 'iOS',
-      status: 'unavailable',
-      statusLabel: '暂不可用',
+      status: 'testing',
+      statusLabel: 'TestFlight 测试准备中',
       signingStatus: '—',
       assets: [],
       notes: [
-        '当前没有 iOS 版本。',
-        '如果将来对外测试，会通过 TestFlight 分发。TestFlight 是有有效期的测试分发，不等于公开正式版。',
+        'iOS（iPhone 和 iPad）正在处理 TestFlight 测试，正式版将在后续发布。',
+        '目前没有公开邀请链接、IPA 下载或 App Store 入口，也没有承诺发布日期。',
       ],
-      installAnchor: 'mobile',
+      installAnchor: 'ios',
     },
   ],
-  nextRelease: { version: 'v1.0', status: 'unreleased' },
 };
 
 // ---- 派生值：页面只读这些，不手写 URL 与大小 ----
@@ -136,3 +149,4 @@ export const formatDate = (iso: string) => {
 };
 export const publishedDate = formatDate(release.publishedAt);
 export const downloadablePlatforms = release.platforms.filter((p) => p.assets.length > 0);
+export const platformOf = (id: PlatformId) => release.platforms.find((p) => p.platform === id)!;

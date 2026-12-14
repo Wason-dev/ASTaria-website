@@ -12,9 +12,15 @@ const first = scenes[0];
     <div class="xx-log">
       <div class="msg me"><span class="who">你</span><p>{first.user}</p></div>
       <div class="msg ai"><span class="who">析熙</span><p>{first.reply}</p></div>
+      {first.steps && (
+        <div class="rcpt steps">
+          <p class="rcpt-t">拆成 {first.steps.length} 个步骤</p>
+          {first.steps.map((t) => <p class="step">{t}</p>)}
+        </div>
+      )}
       {first.receipt && (
         <div class="rcpt">
-          <p class="rcpt-t">{first.receipt.title}<span class="rcpt-u">{first.receipt.undo}</span></p>
+          <p class="rcpt-t">{first.receipt.title}{first.receipt.undo && <span class="rcpt-u">{first.receipt.undo}</span>}</p>
           {first.receipt.lines.map((l) => <p class="rcpt-l">{l}</p>)}
         </div>
       )}

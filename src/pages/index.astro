@@ -1,4 +1,7 @@
 ---
+// 首页讲一件事：一句真实的作业要求 → 析熙估时并拆步骤 → 排进今天的空课 → 金色回执核对 → 工作台开始做。
+// 演示数据：物理实验报告，示例估时 60 分钟；今天下午两节空课 14:25–14:55、15:00–15:30，中间 5 分钟课间，合计正好 60 分钟。
+// 这段落点用应用里的自动排程按同一份课表实际算过（server/autoSchedule.mjs），不是手写的。
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
 import Shot from '../components/Shot.astro';
@@ -13,7 +16,7 @@ import XixiMore from '../components/XixiMore.astro';
 import '../styles/drawn.css';
 import '../styles/plan.css';
 import '../styles/home.css';
-import { release, releaseUrl, publishedDate } from '../data/release';
+import { release, releaseUrl, publishedDate, formatSize, platformOf } from '../data/release';
 import homeIdle from '../assets/shots/home.png';
 import home from '../assets/shots/home-receipt.png';
 import planner from '../assets/shots/planner.png';
@@ -22,35 +25,49 @@ import workbench from '../assets/shots/workbench.png';
 import focus from '../assets/shots/workbench-focus.png';
 import freeTime from '../assets/shots/free-time.png';
 import horizon from '../assets/shots/horizon.png';
+import mobileOverview from '../assets/shots/mobile-overview.png';
+
+const mac = platformOf('macos');
+const android = platformOf('android');
+const apk = android.assets[0];
+
+// 一句话之后发生的事：估时、拆步骤、排时间、回执、开始做。每一步一行，和下面演示里的时间和数字一一对应
+const beats = [
+  ['估时', '示例估时 60 分钟。你说了具体时间就按你的来；资料不足以判断工作量时，才先留 30 分钟。'],
+  ['拆步骤', '整理数据、画图、写结论、导出提交。创建时就拆好，工作台里逐项勾选。'],
+  ['排时间', '放进今天下午的两节空课：14:25–14:55、15:00–15:30，中间留 5 分钟课间。'],
+  ['核对', '金色回执写清截止、估时和每一段安排；改估时会重排，改截止不挪已有时段，也能整批撤销。'],
+  ['开始做', '工作台把这件事排在最前，打开第一步就能计时。'],
+];
 
 // 功能区：左边一列标题（点开显示说明），右边大画面；点击切换，不点时自动轮播。
 const tabs = [
   { k: '日程', lead: '调课，只动那一天。', p: '10/5–10/6 放假，10/9 用周三课表，10/10 周六用周五课表。每周课表不动，校庆活动和已排的任务照常保留。',
     img: planner, alt: 'ASTaria 日程周视图：10/5–10/6 放假，10/9 使用周三课表，10/10 周六使用周五课表' },
-  { k: '工作台', lead: '现在，先做哪一件。', p: '此刻能开始的事项排在最前，截止和用时就在旁边。进入专注，析熙结合手上这件事和你对话，还能附一张图片。',
+  { k: '工作台', lead: '现在，先做哪一件。', p: '此刻能开始的事项排在最前，截止、用时和步骤就在旁边。手机上在「专注／步骤／析熙」之间左右切换，计时和草稿都保留。',
     img: focus, alt: 'ASTaria 工作台专注：当前事项、任务步骤与析熙的输入框' },
-  { k: '余时', lead: '持续的目标，自己找时间。', p: '编程、英语阅读、速写。各自保留频率、单次时长和截止，按周排进真实的空档，完成记录一直保留。',
+  { k: '余时', lead: '持续的目标，自己找时间。', p: '编程、英语阅读、速写。各自保留频率、单次时长和截止，排进真实的空档。还没开始的余时练习，可以给新交的作业让位，再顺延到后面的空档。',
     img: freeTime, alt: 'ASTaria 余时：编程、英语阅读和速写三个持续目标及未来日期的练习安排' },
-  { k: '弦轨', lead: '一天，沿着地平线。', p: '在真实日期上查看分组、调整顺序、换到别的日子。只改明天时，今天排满也不会挡住保存。',
+  { k: '弦轨', lead: '一天，沿着地平线。', p: '在真实日期上查看分组、调整顺序、换到别的日子。只重排还没开始的时段，今天已经开始的安排留在原位。',
     img: horizon, alt: 'ASTaria 弦轨：明天的多组事项，以及日期、排序和保存入口' },
 ];
 // 细节区：横向卡片
 const cards = [
-  { lead: '回执只写实际保存的内容。', p: '聊天保留析熙的回复，下方回执核对截止、用时和安排，可以一并撤销创建与排程。', img: home, alt: 'ASTaria 首页展开：析熙对话、执行回执与当天日历' },
+  { lead: '回执只写实际保存的内容。', p: '聊天保留析熙的回复，下方金色回执核对截止、估时和每一段安排，可以一并撤销创建与排程。', img: home, alt: 'ASTaria 首页展开：析熙对话、安排理由、执行回执与当天日程' },
   { lead: '调课当天，一眼看清。', p: '10/9 的周三课表、课程地点、已排任务和真实剩余空档，不用改整个每周课表。', img: plannerDay, alt: 'ASTaria 日程日视图：10 月 9 日临时使用周三课表' },
-  { lead: '从能开始的那件事进入专注。', p: '工作台同时列出截止、用时与近期任务。', img: workbench, alt: 'ASTaria 工作台：真实事项、近期截止与专注入口' },
+  { lead: '从能开始的那件事进入专注。', p: '工作台同时列出截止、用时与近期任务；进入专注后，右边就能让析熙按作业要求拆步骤。', img: workbench, alt: 'ASTaria 工作台：真实事项、近期截止与专注入口' },
   { lead: '收起对话，回到黑洞。', p: '首页保留当天事项、日历与析熙入口。', img: homeIdle, alt: 'ASTaria 黑洞首页：当天安排与析熙入口' },
 ];
 ---
 
-<Base page="home" title="ASTaria" description="ASTaria 是本机优先的个人时间与事项应用：和析熙聊作业、计划或心愿，把任务放进课程和日常之间的真实空档。当前预发布版支持 macOS 13+ Apple Silicon 与 Windows x64 试验版。">
+<Base page="home" title="ASTaria" description="ASTaria 1.0.0 已发布：说一句作业要求，析熙估出用时、拆成步骤，排进课程之间的真实空档。支持 macOS 13+ Apple Silicon、Windows x64 和 Android 7.0 以上。">
   <div class="bh" id="bh" aria-hidden="true"></div>
 
   <!-- 开场：镜头贴着盘面飞过；左侧两块亮玻璃。往下滑，玻璃淡出、镜头拉回全景 -->
   <section class="hero" data-cam="fly" aria-labelledby="hero-h">
     <div class="hero-panes">
       <div class="hp-pane glass" data-glass>
-        <p class="tag" data-reveal><span class="mono">{release.version}</span>预发布</p>
+        <p class="tag" data-reveal><span class="mono">{release.version}</span>已发布</p>
         <h1 id="hero-h" class="word" data-reveal="word">ASTaria</h1>
 
         <p class="slogan" data-reveal="up" data-delay="1">让时间有引力</p>
@@ -58,34 +75,73 @@ const cards = [
       </div>
       <div class="hp-pane small glass" data-glass>
         <div class="cta" data-reveal="up" data-delay="3">
-          <a class="btn btn-primary" href="/download/"><Icon name="download" />下载 {release.displayName}</a>
-          <a class="btn btn-ghost" href={releaseUrl} target="_blank" rel="noopener noreferrer">Release<Icon name="arrow-up-right" /><span class="sr-only">（新窗口打开）</span></a>
+          <a class="btn btn-primary" href="#get"><Icon name="download" />下载 {release.displayName}</a>
+          <a class="btn btn-ghost" href="/download/">安装说明<Icon name="chevron-right" /></a>
         </div>
-        <p class="meta" data-reveal data-delay="4">macOS 13+ Apple Silicon　·　Windows x64 试验版　·　<a href="/download/#macos">安装说明</a></p>
+        <p class="meta" data-reveal data-delay="4">macOS 已公证　·　Windows x64　·　Android 首次发布</p>
       </div>
     </div>
   </section>
   <!-- 拉回全景之后、内容出现之前，留一段只看黑洞的距离 -->
   <div class="pano" aria-hidden="true"></div>
 
-  <!-- 和析熙聊 -->
+  <!-- 一句话下去发生什么：五个节拍。左边一列，右边是同一句话 -->
+  <section class="beats" aria-labelledby="b-h" data-dim>
+    <p class="eyebrow" data-reveal>一句话之后</p>
+    <h2 id="b-h" class="headline sm" data-reveal="lines"><span class="ln"><span>它到底做了什么</span></span></h2>
+    <div class="beat-grid">
+      <ol class="beat-list" data-reveal="up">
+        {beats.map(([k, p], i) => (
+          <li style={`--i:${i}`}><b>{k}</b><p>{p}</p></li>
+        ))}
+      </ol>
+      <div class="beat-say glass" data-glass data-reveal="up" data-delay="1">
+        <p class="beat-who">你 · 周一 13:10</p>
+        <p class="beat-q">周五交物理实验报告，要整理数据、画图、写结论。今天下午有三节空课。</p>
+        <p class="beat-a">要求里的四件事没给用时，先示例估成 60 分钟，拆成可勾选的步骤，再看今天下午哪两节空课放得下。</p>
+        <p class="beat-note">演示数据为虚构。示例估时 60 分钟只代表这份作业。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 和析熙聊：交付要求说一句 → 估时、拆步骤 → 排进空课 → 金色回执 -->
   <section class="chat" data-dim aria-labelledby="x-h">
     <div class="chat-copy">
       <p class="eyebrow" data-reveal>析熙</p>
-      <h2 id="x-h" class="headline" data-reveal="lines"><span class="ln"><span>说一句</span></span><span class="ln"><span>它就排好了</span></span></h2>
-      <p class="chat-body" data-reveal="up">析熙读取你真实的课程和空档，把事项放进去。每次修改都有回执，<b>只写实际保存的内容</b>，可以一键撤销。</p>
+      <h2 id="x-h" class="headline" data-reveal="lines"><span class="ln"><span>把作业交给它</span></span><span class="ln"><span>它拆好、排好</span></span></h2>
+      <p class="chat-body" data-reveal="up">说清要交什么、什么时候交。析熙估出用时，把要求拆成可勾选的步骤，再放进今天的空课。每一步都有<b>金色回执</b>，写清实际保存了什么。</p>
       <p class="chat-note" data-reveal>演示对话，数据为虚构。</p>
     </div>
     <div class="chat-demo"><XixiChat /></div>
   </section>
 
-  <!-- 空档：画出来的一天 -->
+  <!-- 排程：同一件事落进这一周，再换个条件看它重排 -->
   <section class="gaps" aria-labelledby="g-h">
     <p class="eyebrow" data-reveal>排程</p>
     <h2 id="g-h" class="headline sm" data-reveal="lines"><span class="ln ln-row"><span>放进真实的</span><span class="hollow">空档</span></span></h2>
     <p class="gaps-body" data-reveal="up">一周的事一次说完。析熙读你的课表和已有安排，按截止先后把每一项放进真正空着的时间，不用你一格格去排，已经定下的也不会被挪动。</p>
     <p class="gaps-note" data-reveal>演示数据为虚构；每一段时间（包括换条件之后的）都由应用的自动排程按这份课表实际算出。</p>
     <PlanWeek />
+  </section>
+
+  <!-- 第一次来的人关心的三件事：估时拆步骤、排进空课、Android 首次发布 -->
+  <section class="three" aria-labelledby="t-h">
+    <h2 id="t-h" class="headline sm" data-reveal="lines"><span class="ln"><span>1.0 里最值得先知道的三件事</span></span></h2>
+    <div class="three-grid">
+      <article data-reveal="up">
+        <p class="three-k">估时与拆步骤</p>
+        <p>把题目、要交的东西贴给析熙，它会估出所需时间，并在创建事项的同时把要求拆成可勾选的步骤。只有在资料不足以判断工作量时，才先按 30 分钟预留，之后随时可改。</p>
+      </article>
+      <article data-reveal="up" data-delay="1">
+        <p class="three-k">把作业排进真实空课</p>
+        <p>普通作业会先用今天更早的空档，一节不够就按段完成，不会因为单节空课短就整项推到晚上。余时里还没开始的练习可以让位，再顺延到后面的空档。</p>
+      </article>
+      <article data-reveal="up" data-delay="2">
+        <p class="three-k">Android 首次发布</p>
+        <p>事项、日程、析熙对话、余时和专注第一次正式来到手机上。APK 直接下载，数据留在设备上，可以导出备份；手机云模型目前支持 DeepSeek。</p>
+        <p class="three-m"><span class="mono">{apk.fileName}</span> · {formatSize(apk.sizeBytes)}　<a href="/download/#android">Android 安装说明</a></p>
+      </article>
+    </div>
   </section>
 
   <!-- 功能区 -->
@@ -107,6 +163,22 @@ const cards = [
         {tabs.map((t, i) => (
           <div class:list={['panel', { on: i === 0 }]}>{t.k === '日程' ? <WeekShift /> : t.k === '工作台' ? <WorkNow /> : t.k === '余时' ? <FreeWeek /> : <HorizonArc />}</div>
         ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 手机与平板 -->
+  <section class="mob" aria-labelledby="mb-h">
+    <p class="eyebrow" data-reveal>手机与平板</p>
+    <h2 id="mb-h" class="headline sm" data-reveal="lines"><span class="ln"><span>手机上，也是同一件事</span></span></h2>
+    <div class="mob-row">
+      <div class="mob-shot glass" data-glass data-reveal="up">
+        <Shot src={mobileOverview} alt="Android 手机上的 ASTaria：首次设置、析熙对话、日程与专注四个画面" sizes="(min-width: 1100px) 1120px, 94vw" />
+      </div>
+      <div class="mob-copy" data-reveal="up" data-delay="1">
+        <p>首次设置、析熙对话、日程、专注和工作台，在手机上用同一套外观和同一份数据。专注页在「专注／步骤／析熙」之间左右切换，计时和草稿都保留。</p>
+        <p>数据保存在这台设备上，可以导出 JSON 备份；手机与桌面不会自动云同步。手机云模型目前支持 DeepSeek。</p>
+        <p class="mob-links"><a href="/download/#android">Android 安装说明<Icon name="chevron-right" size={16} /></a><span>iPad 版在 TestFlight 准备中，画面为测试版预览。</span></p>
       </div>
     </div>
   </section>
@@ -142,7 +214,7 @@ const cards = [
     <p class="eyebrow" data-reveal>数据</p>
     <h2 id="c06" class="headline" data-reveal="lines"><span class="ln"><span>你的数据</span></span><span class="ln"><span>不越过视界</span></span></h2>
     <div class="data-grid">
-      <p class="data-body" data-reveal="up">事项、日程、对话、图片和记忆，<b>保存在你自己的电脑上</b>。API Key 由钥匙串或 DPAPI 保护，<b>不同步，也不进备份</b>。联网默认关闭，本站没有统计脚本。<a class="more" href="/security/">安全与隐私的完整说明<Icon name="chevron-right" /></a></p>
+      <p class="data-body" data-reveal="up">事项、日程、对话、图片和记忆，<b>保存在你自己的电脑或手机上</b>。API Key 由系统凭据保护，<b>不同步，也不进备份</b>。联网默认关闭，本站没有统计脚本。<a class="more" href="/security/">安全与隐私的完整说明<Icon name="chevron-right" /></a></p>
       <div class="spec glass" data-glass data-reveal="up" data-delay="1">
         <p class="spec-k">同步目录里只有加密的操作文件</p>
         <p class="spec-v mono">AES-256-GCM</p>
@@ -164,9 +236,42 @@ const cards = [
         <ul class="plats">
           {release.platforms.map((p) => <li><span class="pn">{p.name}</span><span class="status" data-s={p.status}>{p.statusLabel}</span></li>)}
         </ul>
-        <p class="fine"><span class="mono">{release.version}</span>　{publishedDate}　Windows 为未签名试验版，本版实机安装、Windows 11 与自动升级尚未验收。<a href="/changelog/">更新记录</a></p>
+        <p class="fine"><span class="mono">{release.version}</span>　{publishedDate}　Windows 未做代码签名、未完成实机验证；iOS 在 TestFlight 准备中。<a href="/changelog/">更新记录</a></p>
       </div>
     </div>
+  </section>
+
+  <!-- 你的设备下载哪个：最后一屏，按平台给一行，直接可点 -->
+  <section id="get" class="get" aria-labelledby="get-h">
+    <p class="eyebrow">下载 {release.displayName}</p>
+    <h2 id="get-h" class="headline sm" data-reveal="lines"><span class="ln"><span>你的设备，下载哪个</span></span></h2>
+    <ul class="get-list">
+      <li>
+        <p class="get-k">Mac</p>
+        <p class="get-d">macOS 13+ · Apple Silicon</p>
+        <p class="get-s"><span class="status" data-s={mac.status}>{mac.statusLabel}</span></p>
+        <a class="btn btn-ghost" href="/download/#macos">DMG · {formatSize(mac.assets[0].sizeBytes)}<Icon name="chevron-right" size={16} /></a>
+      </li>
+      <li>
+        <p class="get-k">Windows</p>
+        <p class="get-d">x64 · 安装程序或便携包</p>
+        <p class="get-s"><span class="status" data-s="testing">未做代码签名</span></p>
+        <a class="btn btn-ghost" href="/download/#windows">去下载<Icon name="chevron-right" size={16} /></a>
+      </li>
+      <li>
+        <p class="get-k">Android</p>
+        <p class="get-d">7.0 及以上 · 首次发布</p>
+        <p class="get-s"><span class="status" data-s={android.status}>{android.statusLabel}</span></p>
+        <a class="btn btn-ghost" href="/download/#android">APK · {formatSize(apk.sizeBytes)}<Icon name="chevron-right" size={16} /></a>
+      </li>
+      <li>
+        <p class="get-k">iPhone / iPad</p>
+        <p class="get-d">TestFlight 测试准备中</p>
+        <p class="get-s"><span class="status" data-s="planned">暂无下载</span></p>
+        <a class="btn btn-ghost" href="/download/#ios">状态说明<Icon name="chevron-right" size={16} /></a>
+      </li>
+    </ul>
+    <p class="fine get-note">安装包只在 <a href={releaseUrl} target="_blank" rel="noopener noreferrer">GitHub Release ↗</a> 提供，每个文件都附 SHA-256。全部平台的安装步骤和系统提示在<a href="/download/">下载与安装</a>。</p>
   </section>
 
   <script>

@@ -7,20 +7,20 @@ import { repoUrl } from '../data/release';
   page="security"
   title="安全与隐私"
   eyebrow="以公开的 SECURITY.md 为准"
-  lead="ASTaria 把数据留在你的电脑上。这里写清楚哪些东西被保护、保护到什么程度，以及哪些事情它做不到。"
-  description="ASTaria 的数据保存位置、API Key 与同步密钥的保护方式、共享文件夹的安全边界、设备撤销与密钥丢失的限制，以及备份建议。"
+  lead="ASTaria 把数据留在你的设备上。这里写清楚哪些东西被保护、保护到什么程度，以及哪些事情它做不到。"
+  description="ASTaria 1.0.0 的数据保存位置、API Key 与同步密钥的保护方式、共享文件夹的安全边界、签名与公证状态、设备撤销与密钥丢失的限制，以及备份建议。"
   toc={[['local', '数据在哪里'], ['keys', 'API Key'], ['sync-key', '同步密钥'], ['folder', '共享目录'], ['revoke', '撤销设备'], ['lost', '密钥丢失'], ['backup', '备份'], ['network', '联网'], ['packages', '安装包'], ['report', '报告问题']]}
 >
   <section id="local">
     <h2>你的数据在哪里</h2>
-    <p>事项、日程、对话、图片和记忆保存在本机的 SQLite 数据库里。macOS 在 <code>~/Library/Application Support/ASTaria</code>，Windows 在 <code>%APPDATA%\ASTaria</code>。</p>
+    <p>事项、日程、对话、图片和记忆保存在本机的 SQLite 数据库里。macOS 在 <code>~/Library/Application Support/ASTaria</code>，Windows 在 <code>%APPDATA%\ASTaria</code>，Android 在应用私有目录。</p>
     <p>使用云端模型时，模型会收到执行这一次请求所需的上下文和所附图片。本机服务只监听回环地址。</p>
     <p><strong>这个官网不收集、不展示任何用户数据</strong>，没有统计脚本，也不需要登录。</p>
   </section>
 
   <section id="keys">
     <h2>API Key</h2>
-    <p>API Key 在 macOS 上保存在系统钥匙串，在 Windows 上由当前用户的 DPAPI 保护。</p>
+    <p>API Key 保存在系统的凭据存储里：macOS 与 iOS 使用钥匙串，Windows 使用当前用户的系统凭据，Android 使用 Keystore。</p>
     <p><strong>API Key 不参与设备同步，也不进入 JSON 备份。</strong>换一台设备需要重新填写。</p>
   </section>
 
@@ -72,12 +72,13 @@ import { repoUrl } from '../data/release';
   <section id="packages">
     <h2>安装包的信任</h2>
     <p>Release 里每个安装包都附有 SHA-256，用来确认文件在传输中没有被改动。请只从 <a href={`${repoUrl}/releases`} target="_blank" rel="noopener noreferrer">官方 Releases ↗</a> 获取安装包。</p>
-    <p>应用内更新会用 App 内置的固定公钥验证发布清单的 Ed25519 签名。这和操作系统的代码签名是两件事：<strong>macOS 安装包目前是 ad-hoc 签名、未经 Apple 公证；Windows 安装包没有 Authenticode 代码签名。</strong></p>
+    <p>应用内更新会用 App 内置的固定公钥验证发布清单的 Ed25519 签名。这和操作系统的代码签名是两件事，1.0.0 的状态是：<strong>macOS 的 DMG 已完成 Developer ID 签名并通过 Apple 公证；Windows 安装包没有 Authenticode 代码签名，会出现 SmartScreen 提示；Android 的 APK 使用发行密钥签名。</strong></p>
+    <p>签名和公证说明文件来自谁、在传输中没有被改动，不代表应用没有缺陷。请仍然只从官方 Release 下载，并核对 SHA-256。</p>
   </section>
 
   <section id="report">
     <h2>报告安全问题</h2>
     <p>请不要把 API Key、数据库、课表或聊天记录贴到公开的 Issue。安全漏洞请优先使用仓库的 <a href={`${repoUrl}/security`} target="_blank" rel="noopener noreferrer">GitHub 私密漏洞报告 ↗</a>。</p>
-    <p>当前处于预发布阶段，只做尽力而为的修复，不承诺安全支持期限或响应时间。</p>
+    <p>这是一个个人项目，修复尽力而为，不承诺安全支持期限或响应时间。</p>
   </section>
 </Doc>

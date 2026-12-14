@@ -2,7 +2,7 @@
 
 [ASTaria](https://github.com/Wason-dev/ASTaria) 的官方网站：<https://astaria.space>
 
-ASTaria 是本机优先的个人时间与事项应用。和析熙聊作业、计划或心愿，把任务放进课程和日常之间的真实空档，再从工作台开始专注。
+ASTaria 是本机优先的个人时间与事项应用。说一句作业要求，析熙估出用时、拆成可勾选的步骤，把任务放进课程和日常之间的真实空档，再从工作台开始专注。1.0.0 已发布，支持 macOS、Windows 和 Android。
 
 ![首页：镜头贴着吸积盘飞过，标题和下载放在左侧的玻璃板上](docs/images/hero.jpg)
 
