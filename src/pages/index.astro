@@ -124,23 +124,35 @@ const cards = [
     <PlanWeek />
   </section>
 
-  <!-- 第一次来的人关心的三件事：估时拆步骤、排进空课、Android 首次发布 -->
+  <!-- 三件事：三块玻璃排在透视空间里，跟着滚动轻微转动，指针移动时再倾斜一点。不转动时（没有 JS 或减少动态效果）就是三张并排的卡片 -->
   <section class="three" aria-labelledby="t-h">
     <h2 id="t-h" class="headline sm" data-reveal="lines"><span class="ln"><span>1.0 里最值得先知道的三件事</span></span></h2>
-    <div class="three-grid">
-      <article data-reveal="up">
-        <p class="three-k">估时与拆步骤</p>
-        <p>把题目、要交的东西贴给析熙，它会估出所需时间，并在创建事项的同时把要求拆成可勾选的步骤。只有在资料不足以判断工作量时，才先按 30 分钟预留，之后随时可改。</p>
-      </article>
-      <article data-reveal="up" data-delay="1">
-        <p class="three-k">把作业排进真实空课</p>
-        <p>普通作业会先用今天更早的空档，一节不够就按段完成，不会因为单节空课短就整项推到晚上。余时里还没开始的练习可以让位，再顺延到后面的空档。</p>
-      </article>
-      <article data-reveal="up" data-delay="2">
-        <p class="three-k">Android 首次发布</p>
-        <p>事项、日程、析熙对话、余时和专注第一次正式来到手机上。APK 直接下载，数据留在设备上，可以导出备份；手机云模型目前支持 DeepSeek。</p>
-        <p class="three-m"><span class="mono">{apk.fileName}</span> · {formatSize(apk.sizeBytes)}　<a href="/download/#android">Android 安装说明</a></p>
-      </article>
+    <div class="show3d" data-show3d>
+      <div class="show3d-stage">
+        <article class="show3d-card glass" data-glass data-n="0" tabindex="0">
+          <span class="show3d-sheen" aria-hidden="true"></span>
+          <p class="show3d-n mono">01</p>
+          <p class="show3d-k">估时与拆步骤</p>
+          <p class="show3d-p">把题目、要交的东西贴给析熙，它会估出所需时间，并在创建事项的同时把要求拆成可勾选的步骤。</p>
+          <p class="show3d-m">你说了用时就用你的；资料不足以判断工作量时，才先按 30 分钟预留。</p>
+        </article>
+        <article class="show3d-card glass" data-glass data-n="1" tabindex="0">
+          <span class="show3d-sheen" aria-hidden="true"></span>
+          <p class="show3d-n mono">02</p>
+          <p class="show3d-k">把作业排进真实空课</p>
+          <p class="show3d-p">先用今天更早的空档，一节不够就按段完成，不会因为单节空课短就整项推到晚上。</p>
+          <p class="show3d-m">余时里还没开始的练习可以让位，再顺延到后面的空档。</p>
+        </article>
+        <article class="show3d-card glass" data-glass data-n="2" tabindex="0">
+          <span class="show3d-sheen" aria-hidden="true"></span>
+          <p class="show3d-n mono">03</p>
+          <p class="show3d-k">Android 首次发布</p>
+          <p class="show3d-p">事项、日程、析熙对话、余时和专注第一次正式来到手机上。APK 直接下载，数据留在设备上。</p>
+          <p class="show3d-m"><span class="mono">{apk.fileName}</span> · {formatSize(apk.sizeBytes)}　<a href="/download/#android">Android 安装说明</a></p>
+        </article>
+      </div>
+      <span class="show3d-glow" aria-hidden="true"></span>
+      <span class="show3d-floor" aria-hidden="true"></span>
     </div>
   </section>
 
@@ -280,10 +292,12 @@ const cards = [
     import { mountXixiDemo } from '../scripts/xixi-demo';
     import { mountGlass } from '../scripts/glass';
     import { mountPlanWeek } from '../scripts/plan-week';
+    import { mountShow3d } from '../scripts/show3d';
     if (!mountBlackHole(document.getElementById('bh')!)) document.documentElement.classList.add('bh-off');
     mountHome();
     mountXixiDemo();
     mountPlanWeek();
+    mountShow3d();
     mountGlass();
   </script>
 </Base>

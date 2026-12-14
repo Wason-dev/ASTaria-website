@@ -232,13 +232,73 @@ html.bh-off .dive-cta { opacity: 1 !important; transform: none !important; visib
 .beat-note { margin-top: 14px; color: var(--fg-4); font-size: 12px; }
 
 /* ---------- 三件事 ---------- */
-.three-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(18px, 2.4vw, 34px); margin-top: 40px; }
-/* 这一节的字直接压在黑洞的亮盘面上，卡片要垫一层足够暗的底色才看得清 */
-.three-grid article { padding: clamp(20px, 2.2vw, 28px); border-radius: 22px; background: linear-gradient(180deg, rgb(255 255 255 / 0.05), rgb(255 255 255 / 0.02)), rgb(14 13 12 / 0.78); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1); }
-.three-k { color: var(--gold-2); font-size: 15px; font-weight: 600; }
-.three-grid article > p + p { margin-top: 12px; color: var(--fg-3); font-size: 15px; line-height: 1.75; }
-.three-m { color: var(--fg-4) !important; font-size: 12.5px !important; }
-.three-m .mono { overflow-wrap: anywhere; }
+/* ---------- 三件事：同一个透视空间里的三块玻璃 ----------
+   --r：整组的纵向放置（跟着滚动），--tx/--ty：指针带来的轻微倾斜。没有 JS / 减少动态效果时全是 0，三张卡片并排。 */
+.show3d { --r: 0deg; --tx: 0deg; --ty: 0deg; position: relative; margin-top: 56px; padding-bottom: 46px; perspective: 1400px; perspective-origin: 50% 30%; }
+.show3d-stage {
+  position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(18px, 2vw, 32px);
+  transform-style: preserve-3d;
+  transform: rotateX(calc(var(--r) + var(--tx))) rotateY(var(--ty));
+  transition: transform 0.9s var(--ease);
+}
+.show3d.is-live .show3d-stage { transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.show3d-card {
+  position: relative; display: flex; flex-direction: column; min-width: 0; padding: clamp(22px, 2.2vw, 30px);
+  border-radius: 24px; transform-style: preserve-3d; overflow: hidden;
+  transform: translateZ(var(--z, 0px));
+  transition: transform 0.9s var(--ease), box-shadow 0.9s var(--ease);
+}
+/* 三块错开卡位：中间那块前移并对正，两边往后收、朝内转，像三块立在台面上的玻璃 */
+.show3d-card[data-n='0'] { transform: translateZ(-54px) rotateY(13deg); }
+.show3d-card[data-n='1'] { transform: translateZ(34px); }
+.show3d-card[data-n='2'] { transform: translateZ(-54px) rotateY(-13deg); }
+.show3d-card::before { opacity: 1; }
+/* 只在卡片后面垫一层很淡的暗色（字要清楚），玻璃本身的渐变和掠光留在上面；
+   再加一层从左上斜下来的暖色反光，暗处的卡片不至于是一块灰 */
+.show3d-card {
+  background-color: rgb(12 11 10 / 0.28);
+  background-image:
+    linear-gradient(155deg, rgb(255 245 228 / 0.09), transparent 38%, transparent 68%, rgb(236 211 164 / 0.05)),
+    linear-gradient(180deg, rgb(255 255 255 / 0.1), rgb(255 255 255 / 0.02) 46%, rgb(255 255 255 / 0.04));
+}
+/* 悬停 / 聚焦：那一块再往前浮一点 */
+.show3d-card:hover, .show3d-card:focus-visible { transform: translateZ(70px); }
+.show3d-card[data-n='0']:hover, .show3d-card[data-n='0']:focus-visible { transform: translateZ(6px) rotateY(9deg); }
+.show3d-card[data-n='2']:hover, .show3d-card[data-n='2']:focus-visible { transform: translateZ(6px) rotateY(-9deg); }
+/* 表面一道斜向的掠光，缓慢扫过 */
+.show3d-sheen {
+  position: absolute; inset: -40% -20%; pointer-events: none; z-index: 0;
+  background: linear-gradient(105deg, transparent 38%, rgb(255 248 232 / 0.13) 47%, rgb(255 248 232 / 0.04) 52%, transparent 62%);
+  transform: translateX(-70%); transition: transform 1.8s var(--ease);
+  mix-blend-mode: screen;
+}
+.show3d-card:hover .show3d-sheen, .show3d-card:focus-visible .show3d-sheen { transform: translateX(70%); }
+/* 背后的暖光：给玻璃一点可以折射的东西，卡片不再是灰块 */
+.show3d-glow {
+  position: absolute; inset: 4% 10% 10%; z-index: -1; pointer-events: none; border-radius: 50%;
+  background:
+    radial-gradient(46% 52% at 50% 46%, rgb(236 211 164 / 0.16), transparent 70%),
+    radial-gradient(30% 40% at 22% 40%, rgb(255 236 205 / 0.09), transparent 70%),
+    radial-gradient(30% 40% at 78% 56%, rgb(255 236 205 / 0.07), transparent 70%);
+  filter: blur(30px);
+}
+/* 台面：一条细金线，加上卡片在它上面的倒影 */
+.show3d-floor {
+  position: absolute; left: 8%; right: 8%; bottom: 22px; height: 1px; pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgb(236 211 164 / 0.45), transparent);
+  box-shadow: 0 0 30px 8px rgb(236 211 164 / 0.08);
+}
+.show3d-stage::after {
+  content: ''; position: absolute; left: 8%; right: 8%; bottom: -18px; height: 60px; z-index: -1;
+  background: linear-gradient(180deg, rgb(236 211 164 / 0.07), transparent 70%);
+  filter: blur(10px); border-radius: 50%;
+}
+.show3d-n { position: relative; z-index: 1; color: rgb(236 211 164 / 0.6); font-size: 12px; letter-spacing: 0.16em; }
+.show3d-k { position: relative; z-index: 1; margin-top: 12px; font-size: clamp(19px, 1.5vw, 22px); font-weight: 600; color: var(--fg); }
+.show3d-p { position: relative; z-index: 1; margin-top: 12px; color: var(--fg-2); font-size: 15px; line-height: 1.75; }
+.show3d-m { position: relative; z-index: 1; margin-top: auto; padding-top: 16px; color: var(--fg-3); font-size: 13px; line-height: 1.6; }
+.show3d-m .mono { overflow-wrap: anywhere; }
+.show3d-m a { color: var(--gold-2); }
 
 /* ---------- 手机与平板 ---------- */
 .mob-row { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.65fr); gap: clamp(28px, 4vw, 56px); margin-top: 44px; align-items: center; }
@@ -261,13 +321,21 @@ html.bh-off .dive-cta { opacity: 1 !important; transform: none !important; visib
 .get-list .btn { justify-self: start; height: 40px; padding: 0 16px; font-size: 14px; }
 .get-note { margin-top: 22px; }
 
+/* 窄屏：不摆 3D，三块玻璃竖排，倾斜和错位都归零 */
+@media (max-width: 899px) {
+  .show3d { perspective: none; margin-top: 32px; }
+  .show3d-stage { grid-template-columns: minmax(0, 1fr); gap: 14px; transform: none !important; }
+  .show3d-card, .show3d-card[data-n='0'], .show3d-card[data-n='2'] { transform: none !important; }
+  .show3d-floor { display: none; }
+}
+
 /* ---------- 窄屏：黑洞在上，文字在下 ---------- */
 @media (max-width: 899px) {
   .hero { align-items: flex-end; padding-bottom: 5vh; }
   .pano { height: 50svh; }
   .card { flex-basis: 86%; }
   .data-grid, .chat, .feat, .beat-grid, .mob-row { grid-template-columns: minmax(0, 1fr); gap: 32px; min-height: 0; }
-  .three-grid, .get-list { grid-template-columns: minmax(0, 1fr); }
+  .get-list { grid-template-columns: minmax(0, 1fr); }
   .beat-list li { grid-template-columns: 1fr; gap: 6px; }
   /* 窄屏：标题 → 画面 → 列表。画面跟着列表，读列表时它就在正上方 */
   .feat { gap: 0; }
