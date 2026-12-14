@@ -217,18 +217,81 @@ html.bh-off .dive-cta { opacity: 1 !important; transform: none !important; visib
 .pn { color: var(--fg); font-size: 15px; font-weight: 500; }
 .dive-cta .fine { margin: 18px auto 0; max-width: 40em; }
 
-/* ---------- 一句话之后：左边五个节拍，右边同一句话 ---------- */
+/* ---------- 一句话之后：整屏固定的舞台，滚过五步 ----------
+   左：超大编号、一句说明、五个进度点；右：五块玻璃排成一叠，当前那块翻到最前（--cur 由脚本切换）。 */
 .beats, .three, .mob, .get { max-width: calc(var(--wrap) + var(--pad) * 2); margin: 0 auto 22vh; padding: 0 var(--pad); }
-.beat-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: clamp(28px, 5vw, 72px); margin-top: 44px; align-items: start; }
-.beat-list { margin: 0; padding: 0; list-style: none; counter-reset: b; }
-.beat-list li { display: grid; grid-template-columns: 7em minmax(0, 1fr); gap: 18px; padding: 20px 0; border-top: 1px solid rgb(255 255 255 / 0.1); }
-.beat-list li:last-child { border-bottom: 1px solid rgb(255 255 255 / 0.1); }
-.beat-list b { color: var(--gold-2); font-size: 14px; font-weight: 500; letter-spacing: 0.06em; }
-.beat-list p { color: var(--fg-3); font-size: clamp(15px, 1.15vw, 17px); line-height: 1.75; }
-.beat-say { padding: clamp(22px, 2.4vw, 32px); border-radius: 24px; }
-.beat-who { color: var(--fg-4); font-size: 12px; letter-spacing: 0.04em; }
-.beat-q { margin-top: 12px; font-size: clamp(17px, 1.35vw, 20px); line-height: 1.7; color: var(--fg); }
-.beat-a { margin-top: 18px; padding-top: 18px; border-top: 1px solid rgb(236 211 164 / 0.28); color: var(--fg-2); font-size: 14.5px; line-height: 1.75; }
+.beat-track { position: relative; margin-top: 24px; }
+.beat-track.live { height: 400svh; }
+.beat-stage {
+  position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(30px, 5vw, 84px); align-items: center;
+}
+.live .beat-stage { position: sticky; top: 52px; height: calc(100svh - 52px); }
+
+.beat-side { display: grid; align-content: center; gap: 18px; min-width: 0; }
+.beat-ask-q { color: var(--fg-4); font-size: 14px; line-height: 1.7; }
+.beat-ask-q span { margin-right: 8px; color: var(--fg-3); }
+.beat-idx { display: flex; align-items: baseline; gap: 8px; margin-top: 10px; font-size: clamp(64px, 8vw, 120px); line-height: 0.9; letter-spacing: -0.04em; color: transparent;
+  background: linear-gradient(180deg, #fff3dd, #d9bd8b); -webkit-background-clip: text; background-clip: text; }
+.beat-idx i { font-style: normal; font-size: 0.16em; letter-spacing: 0.1em; color: var(--fg-4); -webkit-text-fill-color: var(--fg-4); }
+.beat-k { font-size: clamp(22px, 2vw, 30px); font-weight: 600; color: var(--fg); }
+.beat-t { max-width: 26em; color: var(--fg-3); font-size: clamp(15px, 1.15vw, 17px); line-height: 1.8; }
+.beat-dots { display: flex; gap: 10px; margin: 10px 0 0; padding: 0; list-style: none; }
+.beat-dots li { width: 28px; height: 3px; border-radius: 2px; background: rgb(255 255 255 / 0.14); transition: background-color 0.5s var(--ease), width 0.5s var(--ease); }
+.beat-dots li.on { width: 52px; background: var(--gold-2); box-shadow: 0 0 14px 1px rgb(236 211 164 / 0.4); }
+
+/* 右边：一叠卡。当前那块完整显示，后面两块只露出边缘；换步时当前那块翻进来 */
+.beat-deck { position: relative; min-width: 0; }
+.beat-deck-idx { position: absolute; right: 2px; top: -30px; font-size: 12px; letter-spacing: 0.16em; color: rgb(236 211 164 / 0.3); opacity: 0; transition: opacity 0.5s var(--ease); }
+.beat-deck-idx[data-on='1'] { opacity: 1; }
+.deck { position: relative; display: grid; min-height: clamp(300px, 40svh, 390px); margin: 0 18px 14px 0; }
+/* 一叠纸：后面的两块各往上错 16px、缩小一点，只露出上边，看起来像压着两张 */
+.deck-card {
+  grid-area: 1 / 1; display: flex; flex-direction: column; min-width: 0; padding: clamp(22px, 2.4vw, 32px); border-radius: 24px;
+  transition: transform 0.7s var(--ease), opacity 0.5s var(--ease), filter 0.5s var(--ease);
+  /* 后面的卡往右、往上各让一点，露出两条边，看得出是一叠 */
+  transform: translate3d(calc(var(--i, 0) * 14px), calc(var(--i, 0) * -12px), 0) scale(calc(1 - var(--i, 0) * 0.03));
+  transform-origin: 50% 0%;
+}
+/* --i：这张卡在当前那张后面第几张（脚本写入 0/1/2；再往后的直接藏掉） */
+.deck-card[data-behind='0'] { --i: 0; z-index: 3; }
+.deck-card[data-behind='1'] { --i: 1; z-index: 2; opacity: 0.7; filter: brightness(0.75); pointer-events: none; }
+.deck-card[data-behind='2'] { --i: 2; z-index: 1; opacity: 0.45; filter: brightness(0.6); pointer-events: none; }
+.deck-card[data-behind='-1'] { opacity: 0; z-index: 0; pointer-events: none; transform: translate3d(0, -30px, 0) scale(0.96); }
+/* 当前那张：不透明一点的玻璃，字清楚；翻进来时轻微下落 */
+.deck-card[data-behind='0'] { background-color: rgb(15 14 12 / 0.62); }
+.deck-card[data-behind='0'].turn { animation: deal 0.6s var(--ease) both; }
+@keyframes deal { from { opacity: 0; transform: translate3d(0, -18px, 0) scale(0.97); } }
+.art-k { color: var(--gold-2); font-size: 13px; letter-spacing: 0.06em; }
+.art-big { display: flex; align-items: baseline; gap: 6px; margin-top: 14px; font-size: clamp(44px, 4.4vw, 68px); line-height: 1; color: var(--fg); font-weight: 600; letter-spacing: -0.02em; }
+.art-big span:not(.mono) { font-size: 15px; font-weight: 400; letter-spacing: 0.02em; color: var(--fg-3); margin-right: 8px; }
+.art-big em { font-style: normal; font-size: 24px; color: var(--fg-4); margin: 0 6px 0 2px; }
+.art-n { margin-top: auto; padding-top: 16px; color: var(--fg-3); font-size: 13.5px; line-height: 1.7; }
+.art-steps { margin: 16px 0 0; padding: 0; list-style: none; display: grid; gap: 12px; }
+.art-steps li { display: flex; align-items: center; gap: 10px; font-size: 16px; color: var(--fg-2); }
+.art-box { width: 15px; height: 15px; flex: none; border-radius: 5px; box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.35); }
+.deck-card .art-steps li { animation: art-in 0.5s var(--ease) both; animation-delay: calc(var(--i) * 70ms + 200ms); }
+@keyframes art-in { from { opacity: 0; transform: translate3d(-6px, 0, 0); } }
+.art-tl { position: relative; height: 56px; margin-top: 22px; border-radius: 12px; background: rgb(255 255 255 / 0.03); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08); }
+.art-tl-l { position: absolute; top: 50%; height: 1px; background: rgb(255 255 255 / 0.1); }
+.art-tl-free { position: absolute; top: 12px; bottom: 12px; border-radius: 7px; background: linear-gradient(180deg, rgb(244 224 186 / 0.92), rgb(222 196 148 / 0.86)); }
+.art-tl-break { position: absolute; top: 12px; bottom: 12px; background: repeating-linear-gradient(135deg, rgb(255 255 255 / 0.1) 0 3px, transparent 3px 6px); }
+.art-tl-t { position: absolute; top: calc(100% + 6px); font-family: var(--mono); font-size: 10.5px; color: var(--fg-4); }
+.art-legend { display: flex; align-items: center; gap: 8px; margin-top: 22px; color: var(--fg-4); font-size: 12px; }
+.art-sw { width: 14px; height: 9px; border-radius: 3px; }
+.art-sw.free { background: rgb(236 211 164 / 0.7); margin-left: 10px; }
+.art-sw.brk { background: repeating-linear-gradient(135deg, rgb(255 255 255 / 0.18) 0 3px, transparent 3px 6px); margin-left: 14px; }
+.art-rc { margin-top: 14px; }
+.art-rc .rcpt-l { font-size: 12.5px; }
+.art-focus { display: flex; align-items: center; gap: 22px; margin-top: 22px; }
+.art-ring {
+  position: relative; display: grid; place-items: center; width: 104px; height: 104px; flex: none; border-radius: 50%;
+  background: conic-gradient(rgb(236 211 164 / 0.9) 0turn, rgb(236 211 164 / 0.9) 0.58turn, rgb(255 255 255 / 0.1) 0.58turn);
+  -webkit-mask: radial-gradient(closest-side, transparent 78%, #000 79%); mask: radial-gradient(closest-side, transparent 78%, #000 79%);
+}
+.art-ring span { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--mono); font-size: 19px; color: var(--fg); -webkit-mask: none; mask: none; }
+.art-task { color: var(--fg); font-size: 16px; font-weight: 600; }
+.art-sub { margin-top: 6px; color: var(--fg-3); font-size: 13.5px; }
 .beat-note { margin-top: 14px; color: var(--fg-4); font-size: 12px; }
 
 /* ---------- 三件事 ---------- */
@@ -327,6 +390,28 @@ html.bh-off .dive-cta { opacity: 1 !important; transform: none !important; visib
   .show3d-stage { grid-template-columns: minmax(0, 1fr); gap: 14px; transform: none !important; }
   .show3d-card, .show3d-card[data-n='0'], .show3d-card[data-n='2'] { transform: none !important; }
   .show3d-floor { display: none; }
+}
+
+/* 窄屏：五步竖排，每步一段说明；右边的叠卡只留第一份以后再说——直接列出前四步的产物太重，
+   这里显示五步的说明，产物用第一块示意（其余步骤不重复展示） */
+.beat-stack { display: none; }
+@media (max-width: 899px) {
+  .beat-track.live { height: auto; }
+  .beat-stage, .live .beat-stage { position: static; display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; height: auto; }
+  .beat-ask-q { display: none; }
+  /* 窄屏已经有五步编号的列表，上面那个大号「01 /05」是重复的 */
+  .beat-idx { display: none; }
+  .beat-side { gap: 12px; }
+  .beat-k, .beat-t, .beat-dots { display: none; }
+  .beat-stack { display: grid; gap: 18px; }
+  .beat-item-h { display: flex; align-items: baseline; gap: 10px; color: var(--gold-2); font-size: 14px; letter-spacing: 0.06em; }
+  .beat-item-h .mono { font-size: 12px; color: rgb(236 211 164 / 0.55); }
+  .beat-item-t { margin-top: 6px; color: var(--fg-3); font-size: 14.5px; line-height: 1.75; }
+  .deck { min-height: 0; margin: 0; }
+  .deck-card { position: static; display: none; transform: none !important; opacity: 1 !important; filter: none !important; }
+  .deck-card[data-behind='0'] { display: flex; }
+  .beat-deck-idx { display: none; }
+  .art-big { font-size: 40px; }
 }
 
 /* ---------- 窄屏：黑洞在上，文字在下 ---------- */

@@ -31,14 +31,18 @@ const mac = platformOf('macos');
 const android = platformOf('android');
 const apk = android.assets[0];
 
-// 一句话之后发生的事：估时、拆步骤、排时间、回执、开始做。每一步一行，和下面演示里的时间和数字一一对应
+// 一句话之后发生的事：估时、拆步骤、排时间、回执、开始做。
+// 每一步都配一份「看得见的产物」（art），滚动到哪一步，右边就换成那一份。数字与首页演示一致。
 const beats = [
-  ['估时', '示例估时 60 分钟。你说了具体时间就按你的来；资料不足以判断工作量时，才先留 30 分钟。'],
-  ['拆步骤', '整理数据、画图、写结论、导出提交。创建时就拆好，工作台里逐项勾选。'],
-  ['排时间', '放进今天下午的两节空课：14:25–14:55、15:00–15:30，中间留 5 分钟课间。'],
-  ['核对', '金色回执写清截止、估时和每一段安排；改估时会重排，改截止不挪已有时段，也能整批撤销。'],
-  ['开始做', '工作台把这件事排在最前，打开第一步就能计时。'],
+  { k: '估时', t: '示例估时 60 分钟。你说了具体时间就按你的来；资料不足以判断工作量时，才先留 30 分钟。', art: 'estimate' },
+  { k: '拆步骤', t: '整理数据、画图、写结论、导出提交。创建时就拆好，工作台里逐项勾选。', art: 'steps' },
+  { k: '排时间', t: '放进今天下午的两节空课：14:25–14:55、15:00–15:30，中间留 5 分钟课间。', art: 'slots' },
+  { k: '核对', t: '金色回执写清截止、估时和每一段安排；改估时会重排，改截止不挪已有时段，也能整批撤销。', art: 'receipt' },
+  { k: '开始做', t: '工作台把这件事排在最前，打开第一步就能计时。', art: 'focus' },
 ];
+const beatSteps = ['整理实验数据', '画图', '写结论', '导出 PDF 提交'];
+// 下午的时间轴：14:00–16:10，两节空课之间那 5 分钟是课间
+const tl = (a: string, b: string) => ({ left: `${(((+a.slice(0, 2) * 60 + +a.slice(3)) - 840) / 130) * 100}%`, width: `${((((+b.slice(0, 2) * 60 + +b.slice(3)) - (+a.slice(0, 2) * 60 + +a.slice(3))) / 130) * 100)}%` });
 
 // 功能区：左边一列标题（点开显示说明），右边大画面；点击切换，不点时自动轮播。
 const tabs = [
@@ -89,17 +93,83 @@ const cards = [
   <section class="beats" aria-labelledby="b-h" data-dim>
     <p class="eyebrow" data-reveal>一句话之后</p>
     <h2 id="b-h" class="headline sm" data-reveal="lines"><span class="ln"><span>它到底做了什么</span></span></h2>
-    <div class="beat-grid">
-      <ol class="beat-list" data-reveal="up">
-        {beats.map(([k, p], i) => (
-          <li style={`--i:${i}`}><b>{k}</b><p>{p}</p></li>
-        ))}
-      </ol>
-      <div class="beat-say glass" data-glass data-reveal="up" data-delay="1">
-        <p class="beat-who">你 · 周一 13:10</p>
-        <p class="beat-q">周五交物理实验报告，要整理数据、画图、写结论。今天下午有三节空课。</p>
-        <p class="beat-a">要求里的四件事没给用时，先示例估成 60 分钟，拆成可勾选的步骤，再看今天下午哪两节空课放得下。</p>
-        <p class="beat-note">演示数据为虚构。示例估时 60 分钟只代表这份作业。</p>
+    <div class="beat-track" data-beats>
+      <div class="beat-stage">
+        <div class="beat-side">
+          <p class="beat-ask-q"><span>你</span>「周五交物理实验报告，要整理数据、画图、写结论。今天下午有三节空课。」</p>
+          <p class="beat-idx mono" aria-hidden="true"><span data-beat-idx>01</span><i>/05</i></p>
+          <p class="beat-k" data-beat-k>估时</p>
+          <p class="beat-t" data-beat-t>示例估时 60 分钟。你说了具体时间就按你的来；资料不足以判断工作量时，才先留 30 分钟。</p>
+          <ol class="beat-dots" aria-label="五个步骤">
+            {beats.map((b, i) => <li class:list={[{ on: i === 0 }]}><span class="sr-only">{b.k}</span></li>)}
+          </ol>
+        </div>
+
+        <!-- 窄屏：五步竖排，每步下面就是那份产物（桌面版隐藏） -->
+        <div class="beat-stack">
+          {beats.map((b, i) => (
+            <div class="beat-item">
+              <p class="beat-item-h"><span class="mono">{String(i + 1).padStart(2, '0')}</span>{b.k}</p>
+              <p class="beat-item-t">{b.t}</p>
+            </div>
+          ))}
+        </div>
+
+        <div class="beat-deck" aria-live="polite">
+          {beats.map((b, i) => <span class="beat-deck-idx mono" aria-hidden="true" style={`--i:${i}`}>{String(i + 1).padStart(2, '0')}</span>)}
+          <div class="deck" data-deck>
+            <div class="deck-card glass" data-glass data-art="estimate" style="--d:0">
+              <p class="art-k">估时 · 60 分钟</p>
+              <p class="art-big mono">60<span>分钟</span></p>
+              <p class="art-n">题目里有四件事，没有给用时，按工作量估成 60 分钟。你给了具体时间就用你的；资料不够判断时，才先按 30 分钟预留。</p>
+            </div>
+
+            <div class="deck-card glass" data-glass data-art="steps" style="--d:1">
+              <p class="art-k">拆成 4 个步骤</p>
+              <ul class="art-steps">{beatSteps.map((x, i) => <li style={`--i:${i}`}><span class="art-box" aria-hidden="true"></span>{x}</li>)}</ul>
+              <p class="art-n">在创建的同一次里拆好，工作台里逐项勾选；勾完不会自动提交。</p>
+            </div>
+
+            <div class="deck-card glass" data-glass data-art="slots" style="--d:2">
+              <p class="art-k">今天下午 · 两节空课</p>
+              <p class="art-big"><span class="mono">30</span><span>分钟</span><em>＋</em><span class="mono">30</span><span>分钟</span></p>
+              <div class="art-tl" aria-hidden="true">
+                <span class="art-tl-l" style={tl('14:00', '16:10')}></span>
+                <span class="art-tl-free" style={tl('14:25', '14:55')}></span>
+                <span class="art-tl-break" style={tl('14:55', '15:00')}></span>
+                <span class="art-tl-free" style={tl('15:00', '15:30')}></span>
+                <span class="art-tl-t" style="left:0">14:00</span>
+                <span class="art-tl-t" style="left:calc(50% - 1.4em)">15:05</span>
+                <span class="art-tl-t" style="right:0">16:10</span>
+              </div>
+              <p class="art-legend"><span class="art-sw free"></span>两段安排<span class="art-sw brk"></span>5 分钟课间</p>
+            </div>
+
+            <div class="deck-card glass" data-glass data-art="receipt" style="--d:3">
+              <p class="art-k">金色回执</p>
+              <div class="rcpt art-rc">
+                <p class="rcpt-t">创建 1 项事项：完成物理实验报告 · 已安排 2 段时间<span class="rcpt-u">撤销创建与安排</span></p>
+                <p class="rcpt-l">完成物理实验报告 · 截止 12/18 · 示例估时 60 分钟</p>
+                <p class="rcpt-l">完成物理实验报告 · 14:25–14:55</p>
+                <p class="rcpt-l">完成物理实验报告 · 15:00–15:30</p>
+              </div>
+              <p class="art-n">只写实际保存的内容。改估时会重新核对日程，改截止日期不挪已有时段。</p>
+            </div>
+
+            <div class="deck-card glass" data-glass data-art="focus" style="--d:4">
+              <p class="art-k">工作台 · 专注</p>
+              <div class="art-focus">
+                <div class="art-ring" aria-hidden="true"><span>35:00</span></div>
+                <div>
+                  <p class="art-task">完成物理实验报告</p>
+                  <p class="art-sub">第一个步骤：整理实验数据</p>
+                </div>
+              </div>
+              <p class="art-n">排在「现在可以开始」的最前面，打开就能计时；右边随时可以让析熙看这道题。</p>
+            </div>
+          </div>
+          <p class="beat-note">演示数据为虚构。示例估时 60 分钟只代表这份作业。</p>
+        </div>
       </div>
     </div>
   </section>
@@ -293,11 +363,13 @@ const cards = [
     import { mountGlass } from '../scripts/glass';
     import { mountPlanWeek } from '../scripts/plan-week';
     import { mountShow3d } from '../scripts/show3d';
+    import { mountBeats } from '../scripts/beats';
     if (!mountBlackHole(document.getElementById('bh')!)) document.documentElement.classList.add('bh-off');
     mountHome();
     mountXixiDemo();
     mountPlanWeek();
     mountShow3d();
+    mountBeats();
     mountGlass();
   </script>
 </Base>
